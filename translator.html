@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>English to German Translator</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 40px;
+      text-align: center;
+      color: yellowgreen;
+      background: #000;
+    }
+
+    textarea {
+      width: 45%;
+      height: 200px;
+      margin-bottom: 15px;
+      font-size: 16px;
+      padding: 10px;
+      background-color: #000;
+    }
+
+    #result {
+      margin-top: 20px;
+      font-size: 18px;
+      font-weight: bold;
+    }
+
+    #translation-table {
+      display: grid;
+      justify-self: center;
+      border-color: bisque;
+    }
+  </style>
+</head>
+
+<body>
+
+  <form class="w3-container w3-card-4">
+    <h1>Translate & Playback 30+ Different Languages</h1>
+
+    <select id="source-lang" class="w3-select" name="option">
+      <option value="" disabled selected>Source Langauge</option>
+    </select>
+
+
+    <select id="target-lang" class="w3-select" name="option">
+      <option value="" disabled selected>Target Langauge</option>
+    </select>
+  </form>
+  <br>
+
+  <button onclick="Translate()">Translate</button>
+  <p id="loading" style="display: none;">translating... please wait</p>
+  <br>
+  <br>
+  <textarea id="inputText" placeholder="'你好，我的名字是丹尼尔'"></textarea>
+  <br>
+
+  <h3>Saved Translations</h3>
+  <table id="translation-table" border="1" cellpadding="4">
+    <tbody id="translation-tbody"></tbody>
+  </table>
+
+  <script>
+    const languages =
+
+      [
+        "Arabic-ar",
+        "Bengali-bn",
+        "Bulgarian-bg",
+        "Chinese (Traditional)-zh-Hant",
+        "Chinese-zh",
+        "Croatian-hr",
+        "Czech-cs",
+        "Danish-da",
+        "Dutch-nl",
+        "English-en",
+        "Finnish-fi",
+        "French-fr",
+        "German-de",
+        "Greek-el",
+        "Hebrew-he",
+        "Hindi-hi",
+        "Hungarian-hu",
+        "Indonesian-id",
+        "Italian-it",
+        "Japanese-ja",
+        "Kannada-kn",
+        "Korean-ko",
+        "Lithuanian-lt",
+        "Marathi-mr",
+        "Norwegian-no",
+        "Polish-pl",
+        "Portuguese-pt",
+        "Romanian-ro",
+        "Russian-ru",
+        "Slovak-sk",
+        "Slovenian-sl",
+        "Spanish-es",
+        "Swedish-sv",
+        "Tamil-ta",
+        "Telugu-te",
+        "Thai-th",
+        "Turkish-tr",
+        "Ukrainian-uk",
+        "Vietnamese-vi"
+      ]
+
+    const KEY = 'translations';
+
+    // The Core translation function
+    // takes in a language string:     "Zarma-Niger-dje-NE", 
+    // parses it -> Source and Target Language 
+    // Generates web browser translator
+
+    async function Translate(languageString) {
+
+      if (document.getElementById('source-lang').value == "" || document.getElementById('target-lang').value == "") {
+        alert('Please make sure to select both a Source and Target language')
+      }
+
+      document.getElementById('loading').style.display = 'block'
+
+      const inputText = document.getElementById('inputText').value
+      console.log(inputText)
+
+      // preselect language: English and German
+      var sourceLang = document.getElementById('source-lang').value.split('-')[1]
+      var targetLang = document.getElementById('target-lang').value.split('-')[1]
+      var sourceFullName = document.getElementById('source-lang').value.split('-')[0]
+      var targetFullName = document.getElementById('target-lang').value.split('-')[0]
+      /**/
+
+
+      const translator = await Translator.create({
+        sourceLanguage: sourceLang,
+        targetLanguage: targetLang
+      });
+
+      const translation = await translator.translate(inputText);
+
+      if (translation){
+        document.getElementById('loading').style.display = 'none'
+      }
+
+      const translations = load();
+
+      translations.unshift({
+        input: inputText,
+        output: translation, 
+        sourceLang: sourceLang, 
+        targetLang, targetLang,
+        sourceFullName: sourceFullName, 
+        targetFullName, targetFullName 
+      });
+
+      save(translations);
+      document.getElementById('inputText').value = '';
+
+      render();
+    }
+
+    function addLanguages() {
+      languages.forEach(lang => {
+        // create option tag
+        var src = document.createElement('option')
+        var tar = document.createElement('option')
+        // populate src options tag
+        src.value = lang
+        src.innerText = lang
+        // populate tar options tag
+        tar.value = lang
+        tar.innerText = lang
+
+        // add option tag to selection buttons
+        document.getElementById('source-lang').appendChild(src)
+        document.getElementById('target-lang').appendChild(tar)
+      })
+    }
+
+    addLanguages()
+
+    function load() {
+      return JSON.parse(localStorage.getItem(KEY) || '[]');
+    }
+
+    function save(data) {
+      localStorage.setItem(KEY, JSON.stringify(data));
+    }
+
+    function render() {
+
+      // pull data from saved table on your computer
+      const data = load();
+      const tbody = document.getElementById('translation-tbody');
+
+      // prepare to populate table
+      tbody.innerHTML = '';
+
+      data.forEach((entry, i) => {
+        const tr = document.createElement('tr');
+        const id = crypto.randomUUID()
+        tr.innerHTML = `
+        <td>${entry.sourceFullName} to ${entry.targetFullName}</td>
+        <td>${entry.input}</td>
+        <td id="de">${entry.output}</td>
+        <td>
+          <button id="${id}" onclick="listen(\`${entry.output}-${entry.targetLang}\`)">Play Audio</button>
+        </td>
+        <td> 
+          <button onclick="remove(${i})">X</button>
+        </td>`;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function remove(i) {
+      const data = load();
+      data.splice(i, 1);
+      save(data);
+      render();
+    }
+
+    function clear() {
+      if (confirm('Delete all saved translations?')) {
+        localStorage.removeItem(KEY);
+        render();
+      }
+    }
+
+    function listen(str) {
+      // I've combined each rows output and language to a string
+      // so that I can split it and derive: 
+
+        // 1. the text to be spoken
+      const text = str.split('-')[0]
+      if (!text) return;
+
+
+      const utter = new SpeechSynthesisUtterance(text);
+        //2. the language to be uttered
+      utter.lang = str.split('-')[1]
+      speechSynthesis.speak(utter);
+    }
+
+    // render app
+    render();
+
+  </script>
+</body>
+
+</html>
