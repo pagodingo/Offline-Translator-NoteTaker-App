@@ -21,6 +21,7 @@
       font-size: 16px;
       padding: 10px;
       background-color: #000;
+      color: #fff;
     }
 
     #result {
@@ -41,7 +42,10 @@
 
   <form class="w3-container w3-card-4">
     <h1>Translate & Playback 30+ Different Languages</h1>
-
+    <p>*minor bug: Google's API takes a while to load new languages that are not yet cached* ...</p>
+    <p>it causes translations to show up blank. a window refresh typically resolves this.</p>
+    <p>Once you translate (any) text with a <u>new</u> language once, it's saved in your browser's cache, and the bug goes away.</p>
+    <p>(this is temporary fix, still working on the permanent solution).</p>
     <select id="source-lang" class="w3-select" name="option">
       <option value="" disabled selected>Source Langauge</option>
     </select>
@@ -54,6 +58,7 @@
   <br>
 
   <button onclick="Translate()">Translate</button>
+  <button onclick="Flip()">Flip</button>
   <p id="loading" style="display: none;">translating... please wait</p>
   <br>
   <br>
@@ -120,7 +125,8 @@
     async function Translate(languageString) {
 
       if (document.getElementById('source-lang').value == "" || document.getElementById('target-lang').value == "") {
-        alert('Please make sure to select both a Source and Target language')
+        alert('Please select both a Source and Target language first to translate this text.')
+        return
       }
 
       document.getElementById('loading').style.display = 'block'
@@ -190,6 +196,33 @@
 
     function save(data) {
       localStorage.setItem(KEY, JSON.stringify(data));
+    }
+
+    function Flip(){
+      if (document.getElementById('source-lang').value == "" || document.getElementById('target-lang').value == "") {
+        alert('Please select both a Source and Target language first.')
+        return
+      }
+
+
+      // weird javascript glitch???  you can't flip select inputs values by just declaration. 
+      // so, I store it in an array first, then set the values 
+      // from that.
+
+      var sourceLang = document.getElementById('source-lang').value
+      var targetLang = document.getElementById('target-lang').value
+
+
+      var languages = []
+          languages.push(sourceLang)
+          languages.push(targetLang)
+
+
+      document.getElementById('source-lang').value = languages[1]
+      document.getElementById('target-lang').value = languages[0]
+
+
+      // Odd, I know, but it still works
     }
 
     function render() {
