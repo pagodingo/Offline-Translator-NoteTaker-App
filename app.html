@@ -223,6 +223,19 @@
 
 
       // Odd, I know, but it still works
+
+      // ... actually that makes total sense. 
+
+      /* var targetLang = document.getElementById('target-lang').value
+      
+       ^ even if I wrote that, and then write:  document.getElementById('source-lang').value = targetLang
+       
+       'targetLang' depends on whatever document.getElementById().value... sees the current value as.
+
+       so it works if you just want to update one element, but once you've replaced the first element, the next element's value will become dependant the previous element's value was swapped to.
+
+       food4thought
+      */
     }
 
     function render() {
